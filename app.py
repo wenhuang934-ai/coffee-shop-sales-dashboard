@@ -1,8 +1,10 @@
-
-import streamlit as st
+import os
 import pandas as pd
+import streamlit as st
 import plotly.express as px
 from pathlib import Path
+from sqlalchemy import create_engine, text
+from dotenv import load_dotenv
 
 # =========================================
 # 1. PAGE CONFIGURATION
@@ -109,32 +111,54 @@ st.markdown("""
 # 3. LOAD DATA
 # =========================================
 
-@st.cache_data
+# Load environment variables
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+
+@st.cache_resource
+def get_database_engine():
+    if not DATABASE_URL:
+        raise ValueError("DATABASE_URL tidak ditemukan.")
+
+    return create_engine(
+        DATABASE_URL,
+        pool_pre_ping=True
+    )
+
+
+@st.cache_data(ttl=300)
 def load_data():
-    file_path = BASE_DIR / "coffee_sales_clean.csv"
+    engine = get_database_engine()
 
-    df = pd.read_csv(file_path)
+    query = """
+        SELECT *
+        FROM coffee_sales
+    """
 
+    with engine.connect() as connection:
+        df = pd.read_sql(text(query), connection)
+
+    # Convert date column
     df["transaction_date"] = pd.to_datetime(
         df["transaction_date"],
         errors="coerce"
     )
 
-    df["transaction_time"] = pd.to_datetime(
-        df["transaction_time"],
-        format="%H:%M:%S",
-        errors="coerce"
-    )
+    df = df.dropna(subset=["transaction_date"])
+    # Create hour column from transaction_time
+    df["hour"] = pd.to_datetime(
+    df["transaction_time"].astype(str),
+    errors="coerce"
+    ).dt.hour
 
-    df["hour"] = df["transaction_time"].dt.hour
 
-    df = df.dropna(
-        subset=["transaction_date", "transaction_time"]
-    )
 
     return df
 
 
+# Load dataset from Neon
 try:
     df = load_data()
 except Exception as e:
@@ -154,8 +178,8 @@ st.sidebar.caption("SALES ANALYTICS")
 
 st.sidebar.markdown("---")
 
-min_date = df["transaction_date"].min().date()
-max_date = df["transaction_date"].max().date()
+min_date = pd.to_datetime(df["transaction_date"]).min().date()
+max_date = pd.to_datetime(df["transaction_date"]).max().date()
 
 selected_dates = st.sidebar.date_input(
     "Date Range",
@@ -196,12 +220,12 @@ start_date, end_date = selected_dates
 # 5. FILTER DATA
 # =========================================
 
+
 filtered_df = df[
     (df["transaction_date"].dt.date >= start_date) &
-    (df["transaction_date"].dt.date <= end_date) &
-    (df["store_location"].isin(selected_stores)) &
-    (df["product_category"].isin(selected_categories))
+    (df["transaction_date"].dt.date <= end_date)
 ].copy()
+
 
 # =========================================
 # 6. DASHBOARD HEADER
