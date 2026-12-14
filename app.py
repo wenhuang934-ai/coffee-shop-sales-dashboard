@@ -270,6 +270,7 @@ average_order_value = (
 # 8. KPI CARDS
 # =========================================
 
+
 st.markdown(
     '<div class="section-title">Sales Overview</div>',
     unsafe_allow_html=True
@@ -277,9 +278,17 @@ st.markdown(
 
 col1, col2, col3, col4 = st.columns(4)
 
+revenue_display = (
+    f"RP{total_revenue / 1_000_000:.2f}M"
+    if total_revenue >= 1_000_000
+    else f"RP{total_revenue / 1_000:.1f}K"
+    if total_revenue >= 1_000
+    else f"Rp{total_revenue:,.2f}"
+)
+
 col1.metric(
     "Total Revenue",
-    f"Rp {total_revenue:,.0f}"
+    revenue_display
 )
 
 col2.metric(
@@ -298,7 +307,6 @@ col4.metric(
 )
 
 st.markdown("---")
-
 # =========================================
 # 9. MONTHLY REVENUE TREND
 # =========================================
