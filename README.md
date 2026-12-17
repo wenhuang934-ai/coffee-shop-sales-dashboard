@@ -1,95 +1,114 @@
-# Coffee Shop Sales Dashboard
+# ☕ Coffee Shop Sales Analytics Dashboard
 
-## Project Overview
+An interactive sales analytics dashboard built with Python, SQL, PostgreSQL, Plotly, and Streamlit to explore coffee shop sales performance and generate business insights.
 
-This project presents an interactive Coffee Shop Sales Dashboard built with Python and Streamlit.
+## 🌐 Live Demo
 
-The dashboard provides an overview of sales performance across different product categories, store locations, and time periods. It helps users explore sales trends, identify top-performing products, and understand customer purchasing patterns.
+[**Open Live Dashboard**](https://coffee-shop-sales-dashboard.streamlit.app/)
 
-**Note:** This project uses a simulated dataset created for portfolio and demonstration purposes. It does not represent actual business transactions.
+## 📌 Project Overview
 
-## Business Objectives
+This project analyzes coffee shop transaction data to understand sales performance, product trends, store performance, and customer purchasing patterns.
 
-- Monitor overall coffee shop sales performance.
-- Analyze monthly revenue trends.
-- Identify the best-performing product categories and products.
+The dashboard provides an interactive interface that helps users explore sales data and identify business trends through visual analytics.
+
+**Dataset:** Sample coffee shop transaction data (January–December 2025).
+
+## 🎯 Business Objectives
+
+- Monitor overall sales performance.
+- Identify top-performing products and product categories.
+- Analyze revenue trends over time.
 - Compare sales performance across store locations.
-- Identify peak sales hours and daily sales patterns.
-- Provide insights to support business decision-making.
+- Identify peak transaction hours.
+- Understand daily sales patterns.
 
-## Dashboard Features
+## 🛠️ Tools & Technologies
 
-- Interactive date range filter.
-- Store location filter.
-- Product category filter.
-- Total revenue KPI.
-- Total transactions KPI.
-- Quantity sold KPI.
-- Average order value KPI.
-- Monthly revenue trend.
-- Revenue by product category.
-- Top 10 best-selling products.
+| Technology | Purpose |
+|---|---|
+| Python | Data processing and analytics |
+| Pandas | Data cleaning and manipulation |
+| SQL | Data querying |
+| PostgreSQL | Database management |
+| Neon | Cloud PostgreSQL hosting |
+| Plotly | Interactive data visualization |
+| Streamlit | Dashboard development |
+| GitHub | Version control and source code management |
+
+## 📊 Dashboard Features
+
+- Sales performance overview and KPI metrics.
+- Monthly revenue trends.
 - Store performance comparison.
-- Sales by hour and day.
-- Transaction-level data exploration.
+- Revenue contribution by product category.
+- Top 10 products by quantity sold.
+- Peak transaction hours.
+- Revenue performance by day of the week.
+- Interactive data filters.
+- Light and Dark Mode.
+- Coffee Premium UI theme.
 
-## Technology Stack
+## 🗄️ Data Workflow
 
-- Python
-- Streamlit
-- Pandas
-- Plotly
-- NumPy
+1. Generate and prepare sample transaction data.
+2. Clean and transform data using Python and Pandas.
+3. Store and retrieve data through PostgreSQL.
+4. Perform sales analysis using Python and SQL.
+5. Build interactive charts using Plotly.
+6. Develop the dashboard using Streamlit.
+7. Deploy the application using Streamlit Community Cloud.
 
-## Dataset
+## 🚀 Deployment
 
-The dataset contains 3,000 simulated sales transactions covering January to December 2025.
+The dashboard is deployed using Streamlit Community Cloud and connected to a PostgreSQL database hosted on Neon.
 
-Key fields include:
+## 💻 Installation & Setup
 
-- Transaction ID
-- Transaction Date
-- Transaction Time
-- Store Location
-- Product Category
-- Product Type
-- Transaction Quantity
-- Unit Price
-- Discount
-- Revenue
+Clone the repository:
 
-Revenue is calculated after discounts. This project does not include cost or profit calculations.
-
-## Project Structure
-
-```text
-coffee_shop_dashboard/
-├── app.py
-├── generate_data.py
-├── analysis.py
-├── eda.py
-├── coffee_sales_clean.csv
-├── requirements.txt
-└── README.md
+```bash
+git clone https://github.com/wenhuang934-ai/coffee-shop-sales-dashboard.git
+cd coffee-shop-sales-dashboard
 ```
 
-## How to Run Locally
-
-1. Clone this repository.
-2. Install the required dependencies:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Run the Streamlit application:
+Configure your database connection using environment variables or Streamlit Secrets.
+
+Run the application:
 
 ```bash
 streamlit run app.py
 ```
 
-## Project Purpose
+## 📁 Project Structure
 
-This project demonstrates practical skills in data preparation, exploratory data analysis, data visualization, and interactive dashboard development using Python.
+```text
+coffee-shop-sales-dashboard/
+│
+├── app.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+└── data/
+    └── coffee_sales.csv
+```
 
-It is intended as a data analytics portfolio project.
+*Note: The project structure above is illustrative. Adjust it to match the actual repository contents.*
+
+## 📈 Project Outcome
+
+This project demonstrates an end-to-end data analytics workflow, combining data preparation, database integration, business analysis, interactive visualization, and cloud deployment.
+
+It showcases practical skills in Python, SQL, PostgreSQL, and dashboard development.
+
+## 👤 Author
+
+Data Analytics | Business Intelligence | Dashboard Development
+
+Interested in Data Analyst, BI Analyst, and Dashboard Developer opportunities.
