@@ -219,8 +219,10 @@ st.markdown(f"""
 # Load environment variables
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
-
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    st.secrets.get("DATABASE_URL", "")
+)
 
 @st.cache_resource
 def get_database_engine():
