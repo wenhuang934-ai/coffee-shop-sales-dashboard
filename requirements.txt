@@ -1,9 +1,8 @@
-streamlit
+streamlit==1.51.0
 pandas
 plotly
 numpy
 sqlalchemy
 psycopg[binary]
 python-dotenv
-streamlit==1.51.0
 Authlib==1.6.5
