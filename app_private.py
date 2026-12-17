@@ -216,12 +216,13 @@ st.markdown(f"""
 # 3. LOAD DATA
 # =========================================
 
+
 # Load environment variables
 load_dotenv()
 
 DATABASE_URL = (
-    os.getenv("DATABASE_URL")
-    or st.secrets.get("DATABASE_URL", "")
+    st.secrets.get("DATABASE_URL", "")
+    or os.getenv("DATABASE_URL", "")
 )
 
 @st.cache_resource
@@ -247,20 +248,17 @@ def load_data():
     with engine.connect() as connection:
         df = pd.read_sql(text(query), connection)
 
-    # Convert date column
     df["transaction_date"] = pd.to_datetime(
         df["transaction_date"],
         errors="coerce"
     )
 
     df = df.dropna(subset=["transaction_date"])
-    # Create hour column from transaction_time
+
     df["hour"] = pd.to_datetime(
-    df["transaction_time"].astype(str),
-    errors="coerce"
+        df["transaction_time"].astype(str),
+        errors="coerce"
     ).dt.hour
-
-
 
     return df
 
