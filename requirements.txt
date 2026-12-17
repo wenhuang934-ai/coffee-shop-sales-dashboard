@@ -5,4 +5,5 @@ numpy
 sqlalchemy
 psycopg[binary]
 python-dotenv
-streamlit[auth]>=1.66.0
+streamlit==1.51.0
+Authlib==1.6.5

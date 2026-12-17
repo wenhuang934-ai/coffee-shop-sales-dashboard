@@ -6,6 +6,9 @@ from pathlib import Path
 from sqlalchemy import create_engine, text
 from dotenv import load_dotenv
 
+
+
+
 # =========================================
 # 1. PAGE CONFIGURATION
 # =========================================
@@ -18,6 +21,38 @@ st.set_page_config(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
+
+
+
+# =========================================
+# 2. GOOGLE AUTHENTICATION
+# =========================================
+
+if not st.user.is_logged_in:
+
+    st.title("☕ Coffee Shop Dashboard")
+    st.subheader("Welcome!")
+
+    st.write("Please sign in with your Google account.")
+
+    if st.button("Sign in with Google", use_container_width=True):
+        st.login("google")
+
+    st.stop()
+
+# =========================================
+# 3. USER SESSION
+# =========================================
+
+user_name = st.user.name
+user_email = st.user.email
+
+st.sidebar.markdown(f"Welcome, **{user_name}**")
+st.sidebar.caption(user_email)
+
+if st.sidebar.button("Logout"):
+    st.logout()
+    
 # =========================
 # THEME SWITCHER
 # =========================
