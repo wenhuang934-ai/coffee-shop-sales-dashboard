@@ -3,6 +3,6 @@ pandas
 plotly
 numpy
 sqlalchemy
-psycopg2-binary
+psycopg[binary]
 python-dotenv
 streamlit[auth]>=1.66.0
