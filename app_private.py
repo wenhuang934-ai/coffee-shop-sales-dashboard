@@ -236,6 +236,16 @@ def get_database_engine():
     )
 
 
+# DEBUG DATABASE URL
+st.write("Secrets available:",
+         "DATABASE_URL" in st.secrets)
+
+st.write("Environment available:",
+         bool(os.getenv("DATABASE_URL")))
+
+st.write("Database URL available:",
+         bool(DATABASE_URL))
+
 @st.cache_data(ttl=300)
 def load_data():
     engine = get_database_engine()
