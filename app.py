@@ -46,13 +46,24 @@ if not st.user.is_logged_in:
 
 user_name = st.user.name
 user_email = st.user.email
+is_admin = user_email.lower().strip() in ADMIN_EMAILS
 
 st.sidebar.markdown(f"Welcome, **{user_name}**")
 st.sidebar.caption(user_email)
 
+# Navigation
+if is_admin:
+    menu = st.sidebar.radio(
+        "Navigation",
+        ["Dashboard", "Admin Panel"]
+    )
+else:
+    menu = "Dashboard"
+
+# Logout
 if st.sidebar.button("Logout"):
     st.logout()
-    
+
 # =========================
 # THEME SWITCHER
 # =========================
@@ -207,9 +218,20 @@ st.markdown(f"""
 # Load environment variables
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = (
+    st.secrets.get("DATABASE_URL")
+    or os.getenv("DATABASE_URL")
+)
 
+ADMIN_DATABASE_URL = st.secrets.get(
+    "ADMIN_DATABASE_URL",
+    ""
+)
 
+ADMIN_EMAILS = [
+    email.lower()
+    for email in st.secrets.get("ADMIN_EMAILS", [])
+]
 @st.cache_resource
 def get_database_engine():
     if not DATABASE_URL:
@@ -217,6 +239,17 @@ def get_database_engine():
 
     return create_engine(
         DATABASE_URL,
+        pool_pre_ping=True
+    )
+
+
+@st.cache_resource
+def get_admin_database_engine(database_url):
+    if not database_url:
+        raise ValueError("ADMIN_DATABASE_URL tidak ditemukan.")
+
+    return create_engine(
+        database_url,
         pool_pre_ping=True
     )
 
@@ -250,6 +283,35 @@ def load_data():
 
     return df
 
+# =========================================
+# ADMIN PANEL
+# =========================================
+
+if is_admin and menu == "Admin Panel":
+
+    st.title("⚙️ Admin Panel")
+    st.caption("Coffee Shop Data Management")
+
+    st.markdown("---")
+
+    st.subheader("Database Connection")
+
+    try:
+        admin_engine = get_admin_database_engine(
+            ADMIN_DATABASE_URL
+        )
+
+        with admin_engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+
+        st.success("Admin database connection successful.")
+
+    except Exception as e:
+        st.error(f"Admin database connection failed: {e}")
+
+    st.info("Admin Panel berhasil diakses.")
+
+    st.stop()
 
 # Load dataset from Neon
 try:
