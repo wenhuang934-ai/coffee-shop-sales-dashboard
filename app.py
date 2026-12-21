@@ -317,7 +317,11 @@ def add_transaction_dialog(admin_engine):
 
     with st.form("add_transaction_popup"):
 
-        transaction_id = st.text_input("Transaction ID")
+        transaction_id = st.text_input(
+    "Transaction ID",
+    max_chars=50,
+    placeholder="Contoh: TRX-00001"
+)
 
         col1, col2 = st.columns(2)
 
