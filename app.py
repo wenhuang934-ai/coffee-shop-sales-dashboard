@@ -729,7 +729,6 @@ if is_admin and menu == "Admin Panel":
                     SELECT *
                     FROM coffee_sales
                     ORDER BY transaction_date DESC
-                    LIMIT 100
                 """),
                 connection
             )
