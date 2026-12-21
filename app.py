@@ -477,24 +477,50 @@ if is_admin and menu == "Admin Panel":
         )
 
         with admin_engine.connect() as connection:
-
             connection.execute(text("SELECT 1"))
 
-            total_records = connection.execute(
-                text("SELECT COUNT(*) FROM coffee_sales")
-            ).scalar()
-
-            df_admin = pd.read_sql(
-                text("""
-                    SELECT *
-                    FROM coffee_sales
-                    ORDER BY transaction_date DESC
-                    LIMIT 100
-                """),
-                connection
-            )
-
         st.success("Admin database connection successful.")
+
+    except Exception as e:
+        st.error(f"Admin database connection failed: {e}")
+        st.stop()
+
+    # ADD TRANSACTION POPUP
+    if st.button("➕ Add New Transaction", type="primary"):
+        add_transaction_dialog(admin_engine)
+
+    st.markdown("---")
+
+    # DATABASE OVERVIEW
+    st.subheader("Database Overview")
+
+    with admin_engine.connect() as connection:
+
+        total_records = connection.execute(
+            text("SELECT COUNT(*) FROM coffee_sales")
+        ).scalar()
+
+        df_admin = pd.read_sql(
+            text("""
+                SELECT *
+                FROM coffee_sales
+                ORDER BY transaction_date DESC
+                LIMIT 100
+            """),
+            connection
+        )
+
+    col1, col2 = st.columns(2)
+
+    col1.metric("Total Transactions", f"{total_records:,}")
+    col2.metric("Displayed Records", f"{len(df_admin):,}")
+
+    st.dataframe(
+        df_admin,
+        use_container_width=True
+    )
+
+    st.stop()
 
         # =========================================
         # ADD TRANSACTION
