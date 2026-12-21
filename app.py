@@ -216,6 +216,7 @@ st.markdown(f"""
 # =========================================
 
 # Load environment variables
+# DATABASE CONFIGURATION
 load_dotenv()
 
 DATABASE_URL = (
@@ -229,9 +230,27 @@ ADMIN_DATABASE_URL = st.secrets.get(
 )
 
 ADMIN_EMAILS = [
-    email.lower()
+    email.lower().strip()
     for email in st.secrets.get("ADMIN_EMAILS", [])
 ]
+
+
+# GOOGLE AUTHENTICATION
+if not st.user.is_logged_in:
+    st.title("Coffee Shop Analytics")
+
+    if st.button("Sign in with Google"):
+        st.login("google")
+
+    st.stop()
+
+
+# USER INFORMATION
+user_name = st.user.name
+user_email = st.user.email
+
+is_admin = user_email.lower().strip() in ADMIN_EMAILS
+
 @st.cache_resource
 def get_database_engine():
     if not DATABASE_URL:
