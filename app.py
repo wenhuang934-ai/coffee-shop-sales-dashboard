@@ -538,11 +538,9 @@ if is_admin and menu == "Admin Panel":
 # LOAD DASHBOARD DATA
 # =========================================
 
-st.info("Loading dashboard data from Neon...")
 
 try:
     df = load_data()
-    st.success("Dashboard data loaded successfully.")
 
 except Exception as e:
     st.error(f"Unable to load dataset: {e}")
