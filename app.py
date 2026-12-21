@@ -336,7 +336,9 @@ def add_transaction_dialog(admin_engine):
                 "Product Category", category_options
             )
             unit_price = st.number_input(
-                "Unit Price", min_value=0, step=1000
+                "Unit Price",
+                min_value=1,
+                step=1000
             )
 
         # Product type based on selected category
