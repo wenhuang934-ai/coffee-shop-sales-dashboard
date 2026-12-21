@@ -529,43 +529,42 @@ if is_admin and menu == "Admin Panel":
     if st.button("➕ Add New Transaction", type="primary"):
         add_transaction_dialog(admin_engine)
 
-    # =========================================
-    # DATABASE SUMMARY
+       # DATABASE SUMMARY
     # =========================================
 
     st.markdown("---")
     st.subheader("Database Overview")
-                 
-        col1, col2 = st.columns(2)
 
-        with col1:
-            st.metric(
-                "Total Transactions",
-                f"{total_records:,}"
-            )
+    col1, col2 = st.columns(2)
 
-        with col2:
-            st.metric(
-                "Displayed Records",
-                f"{len(df_admin):,}"
-            )
-
-        # VIEW DATA
-        st.markdown("---")
-        st.subheader("Transaction Data")
-
-        st.caption("Showing the latest 100 records.")
-
-        st.dataframe(
-            df_admin,
-            use_container_width=True,
-            height=450
+    with col1:
+        st.metric(
+            "Total Transactions",
+            f"{total_records:,}"
         )
 
-    except Exception as e:
-        st.error(f"Admin database error: {e}")
+    with col2:
+        st.metric(
+            "Displayed Records",
+            f"{len(df_admin):,}"
+        )
 
-    st.stop()
+    # VIEW DATA
+    st.markdown("---")
+    st.subheader("Transaction Data")
+
+    st.caption("Showing the latest 100 records.")
+
+    st.dataframe(
+        df_admin,
+        use_container_width=True,
+        height=450
+    )
+
+except Exception as e:
+    st.error(f"Admin database error: {e}")
+
+st.stop()
 
 
 # =========================================
