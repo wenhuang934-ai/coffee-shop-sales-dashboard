@@ -736,24 +736,25 @@ if is_admin and menu == "Admin Panel":
 
         st.success("Admin database connection successful.")
 
-# TRANSACTION ACTION BUTTONS
-col_add, col_edit = st.columns(2)
+        # TRANSACTION ACTION BUTTONS
+        col_add, col_edit = st.columns(2)
 
-with col_add:
-    if st.button(
-        "➕ Add New Transaction",
-        type="primary",
-        use_container_width=True
-    ):
-        add_transaction_dialog(admin_engine)
+        with col_add:
+            if st.button(
+                "➕ Add New Transaction",
+                type="primary",
+                use_container_width=True
+            ):
+                add_transaction_dialog(admin_engine)
 
-with col_edit:
-    if st.button(
-        "✏️ Edit Transaction",
-        use_container_width=True
-    ):
-        edit_transaction_dialog(admin_engine)
-        
+        with col_edit:
+            if st.button(
+                "✏️ Edit Transaction",
+                use_container_width=True
+            ):
+                edit_transaction_dialog(admin_engine)
+
+
         # DATABASE SUMMARY
         st.markdown("---")
         st.subheader("Database Overview")
