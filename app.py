@@ -534,7 +534,7 @@ if is_admin and menu == "Admin Panel":
     # =========================================
 
     st.markdown("---")
-    st.subheader("Database Overview"
+    st.subheader("Database Overview")
                  
         col1, col2 = st.columns(2)
 
