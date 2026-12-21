@@ -288,6 +288,175 @@ def load_data():
     return df
 
 
+@st.dialog("➕ Add New Transaction", width="large")
+def add_transaction_dialog(admin_engine):
+
+    st.caption("Enter new coffee shop transaction details.")
+
+    with admin_engine.connect() as connection:
+
+        store_options = pd.read_sql(
+            text("""
+                SELECT DISTINCT store_location
+                FROM coffee_sales
+                WHERE store_location IS NOT NULL
+                ORDER BY store_location
+            """),
+            connection
+        )["store_location"].tolist()
+
+        category_options = pd.read_sql(
+            text("""
+                SELECT DISTINCT product_category
+                FROM coffee_sales
+                WHERE product_category IS NOT NULL
+                ORDER BY product_category
+            """),
+            connection
+        )["product_category"].tolist()
+
+    with st.form("add_transaction_popup"):
+
+        transaction_id = st.text_input("Transaction ID")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            transaction_date = st.date_input("Transaction Date")
+            store_location = st.selectbox(
+                "Store Location", store_options
+            )
+            transaction_qty = st.number_input(
+                "Quantity", min_value=1, step=1
+            )
+
+        with col2:
+            transaction_time = st.time_input("Transaction Time")
+            product_category = st.selectbox(
+                "Product Category", category_options
+            )
+            unit_price = st.number_input(
+                "Unit Price", min_value=0, step=1000
+            )
+
+        # Product type based on selected category
+        with admin_engine.connect() as connection:
+            product_options = pd.read_sql(
+                text("""
+                    SELECT DISTINCT product_type
+                    FROM coffee_sales
+                    WHERE product_category = :category
+                    AND product_type IS NOT NULL
+                    ORDER BY product_type
+                """),
+                connection,
+                params={"category": product_category}
+            )["product_type"].tolist()
+
+        product_type = st.selectbox(
+            "Product Type", product_options
+        )
+
+        discount = st.number_input(
+            "Discount (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=0.0,
+            step=1.0
+        )
+
+        calculated_revenue = (
+            transaction_qty
+            * unit_price
+            * (1 - discount / 100)
+        )
+
+        st.metric(
+            "Calculated Revenue",
+            f"Rp {calculated_revenue:,.2f}"
+        )
+
+        submitted = st.form_submit_button(
+            "Save Transaction",
+            use_container_width=True
+        )
+
+        if submitted:
+
+            if not transaction_id.strip():
+                st.error("Transaction ID wajib diisi.")
+
+            else:
+                try:
+                    with admin_engine.begin() as connection:
+
+                        duplicate = connection.execute(
+                            text("""
+                                SELECT EXISTS (
+                                    SELECT 1
+                                    FROM coffee_sales
+                                    WHERE transaction_id = :transaction_id
+                                )
+                            """),
+                            {
+                                "transaction_id": transaction_id.strip()
+                            }
+                        ).scalar()
+
+                        if duplicate:
+                            st.error("Transaction ID sudah digunakan.")
+
+                        else:
+                            connection.execute(
+                                text("""
+                                    INSERT INTO coffee_sales (
+                                        transaction_id,
+                                        transaction_date,
+                                        transaction_time,
+                                        store_location,
+                                        product_category,
+                                        product_type,
+                                        transaction_qty,
+                                        unit_price,
+                                        discount,
+                                        revenue
+                                    )
+                                    VALUES (
+                                        :transaction_id,
+                                        :transaction_date,
+                                        :transaction_time,
+                                        :store_location,
+                                        :product_category,
+                                        :product_type,
+                                        :transaction_qty,
+                                        :unit_price,
+                                        :discount,
+                                        :revenue
+                                    )
+                                """),
+                                {
+                                    "transaction_id": transaction_id.strip(),
+                                    "transaction_date": transaction_date.isoformat(),
+                                    "transaction_time": transaction_time.strftime("%H:%M:%S"),
+                                    "store_location": store_location,
+                                    "product_category": product_category,
+                                    "product_type": product_type,
+                                    "transaction_qty": transaction_qty,
+                                    "unit_price": unit_price,
+                                    "discount": discount,
+                                    "revenue": calculated_revenue
+                                }
+                            )
+
+                    st.success("Transaction successfully added!")
+                    load_data.clear()
+                    st.rerun()
+
+                except Exception as e:
+                    st.error(f"Failed to add transaction: {e}")
+
+
+
 # =========================================
 # ADMIN PANEL
 # =========================================
@@ -527,6 +696,12 @@ if is_admin and menu == "Admin Panel":
                         st.error(
                             f"Failed to add transaction: {e}"
                         )
+
+# =========================================
+# ADD TRANSACTION POPUP
+# =========================================
+if st.button("➕ Add New Transaction", type="primary"):
+    add_transaction_dialog(admin_engine)
 
         # DATABASE SUMMARY
         st.markdown("---")
