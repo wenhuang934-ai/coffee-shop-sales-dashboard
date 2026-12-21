@@ -287,6 +287,7 @@ def load_data():
 
     return df
 
+
 # =========================================
 # ADMIN PANEL
 # =========================================
@@ -298,6 +299,7 @@ if is_admin and menu == "Admin Panel":
 
     st.markdown("---")
 
+    # DATABASE CONNECTION
     st.subheader("Database Connection")
 
     try:
@@ -306,18 +308,65 @@ if is_admin and menu == "Admin Panel":
         )
 
         with admin_engine.connect() as connection:
+
             connection.execute(text("SELECT 1"))
+
+            total_records = connection.execute(
+                text("SELECT COUNT(*) FROM coffee_sales")
+            ).scalar()
+
+            df_admin = pd.read_sql(
+                text("""
+                    SELECT *
+                    FROM coffee_sales
+                    ORDER BY transaction_date DESC
+                    LIMIT 100
+                """),
+                connection
+            )
 
         st.success("Admin database connection successful.")
 
-    except Exception as e:
-        st.error(f"Admin database connection failed: {e}")
+        # DATABASE SUMMARY
+        st.markdown("---")
+        st.subheader("Database Overview")
 
-    st.info("Admin Panel berhasil diakses.")
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.metric(
+                "Total Transactions",
+                f"{total_records:,}"
+            )
+
+        with col2:
+            st.metric(
+                "Displayed Records",
+                f"{len(df_admin):,}"
+            )
+
+        # VIEW DATA
+        st.markdown("---")
+        st.subheader("Transaction Data")
+
+        st.caption("Showing the latest 100 records.")
+
+        st.dataframe(
+            df_admin,
+            use_container_width=True,
+            height=450
+        )
+
+    except Exception as e:
+        st.error(f"Admin database error: {e}")
 
     st.stop()
 
-# Load dataset from Neon
+
+# =========================================
+# LOAD DASHBOARD DATA
+# =========================================
+
 st.info("Loading dashboard data from Neon...")
 
 try:
@@ -327,6 +376,8 @@ try:
 except Exception as e:
     st.error(f"Unable to load dataset: {e}")
     st.stop()
+
+
 # =========================================
 # 4. SIDEBAR FILTERS
 # =========================================
