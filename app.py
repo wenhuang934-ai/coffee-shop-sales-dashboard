@@ -457,6 +457,248 @@ def add_transaction_dialog(admin_engine):
 
 
 # =========================================
+# EDIT TRANSACTION POPUP
+# =========================================
+
+@st.dialog("✏️ Edit Transaction", width="large")
+def edit_transaction_dialog(admin_engine):
+
+    st.caption("Select a transaction and update its details.")
+
+    # GET TRANSACTION ID OPTIONS
+    with admin_engine.connect() as connection:
+
+        transaction_options = pd.read_sql(
+            text("""
+                SELECT transaction_id
+                FROM coffee_sales
+                ORDER BY transaction_date DESC
+            """),
+            connection
+        )["transaction_id"].tolist()
+
+    if not transaction_options:
+        st.warning("No transactions available.")
+        return
+
+    # SELECT TRANSACTION
+    selected_id = st.selectbox(
+        "Select Transaction ID",
+        transaction_options
+    )
+
+    # GET SELECTED TRANSACTION
+    with admin_engine.connect() as connection:
+
+        df_selected = pd.read_sql(
+            text("""
+                SELECT *
+                FROM coffee_sales
+                WHERE transaction_id = :transaction_id
+            """),
+            connection,
+            params={"transaction_id": selected_id}
+        )
+
+        store_options = pd.read_sql(
+            text("""
+                SELECT DISTINCT store_location
+                FROM coffee_sales
+                WHERE store_location IS NOT NULL
+                ORDER BY store_location
+            """),
+            connection
+        )["store_location"].tolist()
+
+        category_options = pd.read_sql(
+            text("""
+                SELECT DISTINCT product_category
+                FROM coffee_sales
+                WHERE product_category IS NOT NULL
+                ORDER BY product_category
+            """),
+            connection
+        )["product_category"].tolist()
+
+    if df_selected.empty:
+        st.error("Transaction not found.")
+        return
+
+    record = df_selected.iloc[0]
+
+    # EXISTING VALUES
+    old_date = pd.to_datetime(record["transaction_date"]).date()
+    old_time = pd.to_datetime(
+        str(record["transaction_time"])
+    ).time()
+
+    old_category = record["product_category"]
+
+    # CATEGORY SELECTOR OUTSIDE FORM
+    category_index = (
+        category_options.index(old_category)
+        if old_category in category_options else 0
+    )
+
+    product_category = st.selectbox(
+        "Product Category",
+        category_options,
+        index=category_index,
+        key=f"edit_category_{selected_id}"
+    )
+
+    # PRODUCT TYPE OPTIONS
+    with admin_engine.connect() as connection:
+
+        product_options = pd.read_sql(
+            text("""
+                SELECT DISTINCT product_type
+                FROM coffee_sales
+                WHERE product_category = :category
+                AND product_type IS NOT NULL
+                ORDER BY product_type
+            """),
+            connection,
+            params={"category": product_category}
+        )["product_type"].tolist()
+
+    if not product_options:
+        st.warning("No product types available for this category.")
+        return
+
+    old_product = record["product_type"]
+
+    product_index = (
+        product_options.index(old_product)
+        if old_product in product_options else 0
+    )
+
+    # EDIT FORM
+    with st.form("edit_transaction_form"):
+
+        st.text_input(
+            "Transaction ID",
+            value=str(selected_id),
+            disabled=True
+        )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            transaction_date = st.date_input(
+                "Transaction Date",
+                value=old_date
+            )
+
+            store_location = st.selectbox(
+                "Store Location",
+                store_options,
+                index=(
+                    store_options.index(record["store_location"])
+                    if record["store_location"] in store_options
+                    else 0
+                )
+            )
+
+            transaction_qty = st.number_input(
+                "Quantity",
+                min_value=1,
+                step=1,
+                value=int(record["transaction_qty"])
+            )
+
+        with col2:
+
+            transaction_time = st.time_input(
+                "Transaction Time",
+                value=old_time
+            )
+
+            unit_price = st.number_input(
+                "Unit Price",
+                min_value=0,
+                step=1000,
+                value=int(record["unit_price"])
+            )
+
+            product_type = st.selectbox(
+                "Product Type",
+                product_options,
+                index=product_index
+            )
+
+        discount = st.number_input(
+            "Discount (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=float(record["discount"] or 0),
+            step=1.0
+        )
+
+        calculated_revenue = (
+            transaction_qty
+            * unit_price
+            * (1 - discount / 100)
+        )
+
+        st.metric(
+            "Calculated Revenue",
+            f"Rp {calculated_revenue:,.2f}"
+        )
+
+        submitted = st.form_submit_button(
+            "Update Transaction",
+            use_container_width=True
+        )
+
+        if submitted:
+
+            try:
+
+                with admin_engine.begin() as connection:
+
+                    connection.execute(
+                        text("""
+                            UPDATE coffee_sales
+                            SET
+                                transaction_date = :transaction_date,
+                                transaction_time = :transaction_time,
+                                store_location = :store_location,
+                                product_category = :product_category,
+                                product_type = :product_type,
+                                transaction_qty = :transaction_qty,
+                                unit_price = :unit_price,
+                                discount = :discount,
+                                revenue = :revenue
+                            WHERE transaction_id = :transaction_id
+                        """),
+                        {
+                            "transaction_id": selected_id,
+                            "transaction_date": transaction_date.isoformat(),
+                            "transaction_time": transaction_time.strftime("%H:%M:%S"),
+                            "store_location": store_location,
+                            "product_category": product_category,
+                            "product_type": product_type,
+                            "transaction_qty": transaction_qty,
+                            "unit_price": unit_price,
+                            "discount": discount,
+                            "revenue": calculated_revenue
+                        }
+                    )
+
+                st.success("Transaction successfully updated!")
+
+                load_data.clear()
+                st.rerun()
+
+            except Exception as e:
+
+                st.error(f"Failed to update transaction: {e}")
+
+
+
+# =========================================
 # ADMIN PANEL
 # =========================================
 
@@ -494,10 +736,24 @@ if is_admin and menu == "Admin Panel":
 
         st.success("Admin database connection successful.")
 
-        # ADD TRANSACTION POPUP
-        if st.button("➕ Add New Transaction", type="primary"):
-            add_transaction_dialog(admin_engine)
+# TRANSACTION ACTION BUTTONS
+col_add, col_edit = st.columns(2)
 
+with col_add:
+    if st.button(
+        "➕ Add New Transaction",
+        type="primary",
+        use_container_width=True
+    ):
+        add_transaction_dialog(admin_engine)
+
+with col_edit:
+    if st.button(
+        "✏️ Edit Transaction",
+        use_container_width=True
+    ):
+        edit_transaction_dialog(admin_engine)
+        
         # DATABASE SUMMARY
         st.markdown("---")
         st.subheader("Database Overview")
