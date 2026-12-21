@@ -22,6 +22,26 @@ st.set_page_config(
 
 BASE_DIR = Path(__file__).resolve().parent
 
+# =========================================
+# 2. DATABASE CONFIGURATION
+# =========================================
+
+load_dotenv()
+
+DATABASE_URL = (
+    st.secrets.get("DATABASE_URL")
+    or os.getenv("DATABASE_URL")
+)
+
+ADMIN_DATABASE_URL = (
+    st.secrets.get("ADMIN_DATABASE_URL", "")
+    or os.getenv("ADMIN_DATABASE_URL", "")
+)
+
+ADMIN_EMAILS = [
+    email.lower().strip()
+    for email in st.secrets.get("ADMIN_EMAILS", [])
+]
 
 
 # =========================================
@@ -215,41 +235,6 @@ st.markdown(f"""
 # 3. LOAD DATA
 # =========================================
 
-# Load environment variables
-# DATABASE CONFIGURATION
-load_dotenv()
-
-DATABASE_URL = (
-    st.secrets.get("DATABASE_URL")
-    or os.getenv("DATABASE_URL")
-)
-
-ADMIN_DATABASE_URL = st.secrets.get(
-    "ADMIN_DATABASE_URL",
-    ""
-)
-
-ADMIN_EMAILS = [
-    email.lower().strip()
-    for email in st.secrets.get("ADMIN_EMAILS", [])
-]
-
-
-# GOOGLE AUTHENTICATION
-if not st.user.is_logged_in:
-    st.title("Coffee Shop Analytics")
-
-    if st.button("Sign in with Google"):
-        st.login("google")
-
-    st.stop()
-
-
-# USER INFORMATION
-user_name = st.user.name
-user_email = st.user.email
-
-is_admin = user_email.lower().strip() in ADMIN_EMAILS
 
 @st.cache_resource
 def get_database_engine():
